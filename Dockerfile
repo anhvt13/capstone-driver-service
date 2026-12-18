@@ -6,11 +6,11 @@ COPY mvnw .
 COPY .mvn .mvn
 COPY pom.xml .
 
-RUN ./mvnw dependency:go-offline -DskipTests
+RUN ./mvnw dependency:go-offline
 
 COPY src src
 
-RUN ./mvnw clean package -DskipTests
+RUN ./mvnw clean package
 
 
 FROM eclipse-temurin:26-jre
