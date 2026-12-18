@@ -1,6 +1,6 @@
 # Driver-service Unit Test Report
 
-Date: 2026-12-18. Branch: `feature/service-unit-test`. Nothing was committed or pushed.
+Date: 2026-12-18. Branch: `feature/service-unit-test`. The first 20 tests and the three fixes were committed (`c2d6ce7`), pushed and opened as PR #27. The 3 cases added afterwards and this report update follow in a second commit on the same PR.
 
 Specification: `.claude/specs/driver-service-unit-test-spec.md`. Plan: `.claude/plans/driver-service-unit-test-plan.md`.
 
@@ -8,9 +8,9 @@ Specification: `.claude/specs/driver-service-unit-test-spec.md`. Plan: `.claude/
 
 | Executed | Passed | Failed | Errors | Skipped |
 |---|---|---|---|---|
-| 20 | 20 | 0 | 0 | 0 |
+| 23 | 23 | 0 | 0 | 0 |
 
-Latest run, after the fixes for DEF-04, DEF-05 and DEF-06 were approved and applied. The run before the fixes had 17 passing and 3 failing (S-09, S-17, S-20).
+Latest run, after the fixes for DEF-04, DEF-05 and DEF-06 were approved and applied. It includes 3 cases added to raise branch coverage (B-01 to B-03). The run before the fixes had 17 passing and 3 failing (S-09, S-17, S-20).
 
 Environment: JDK 26.0.1, Maven 3.9.15, Spring Boot 3.5.8, spring-data-jpa 3.5.6, JaCoCo 0.8.16.
 
@@ -18,11 +18,11 @@ Environment: JDK 26.0.1, Maven 3.9.15, Spring Boot 3.5.8, spring-data-jpa 3.5.6,
 
 | Command | Result |
 |---|---|
-| `./mvnw clean test` | 20 run, 0 failed, BUILD SUCCESS, JaCoCo report generated |
+| `./mvnw clean test` | 23 run, 0 failed, BUILD SUCCESS, JaCoCo report generated |
 
 ## 3. Results by test case
 
-Status is from `target/surefire-reports/TEST-com.driver.service.DriverServiceTest.xml` of the latest run. The XML's suite-level `tests` attribute reads 0 because the tests are in `@Nested` classes; it lists all 20 test cases, and the console total is 20.
+Status is from `target/surefire-reports/TEST-com.driver.service.DriverServiceTest.xml` of the latest run. The XML's suite-level `tests` attribute reads 0 because the tests are in `@Nested` classes; it lists all 23 test cases, and the console total is 23.
 
 | ID | Test method | Status |
 |---|---|---|
@@ -47,6 +47,14 @@ Status is from `target/surefire-reports/TEST-com.driver.service.DriverServiceTes
 | S-19 | `deleteDriver_existingId_deletesById` | PASS |
 | S-20 | `deleteDriver_missingId_throwsCouldNotFound` | PASS (was FAIL, DEF-06) |
 
+Added after the approved specification, as one parameterized test, `saveDriver_blankNameOrMissingTeam_isRejected`. Each case expects `IllegalArgumentException` and no call to `saveAndFlush`. The IDs B-01 to B-03 are used only in this report.
+
+| ID | Name | Team | Status |
+|---|---|---|---|
+| B-01 | blank (spaces) | `Mercedes` | PASS |
+| B-02 | `Liam Carter` | null | PASS |
+| B-03 | `Liam Carter` | blank (spaces) | PASS |
+
 ## 4. Fixes applied
 
 All three are in `DriverService`.
@@ -69,10 +77,10 @@ From `target/site/jacoco/jacoco.csv` of the latest run.
 
 | Scope | Line | Branch | Method | Instruction |
 |---|---|---|---|---|
-| `DriverService` | 19/19 (100%) | 11/14 (78.6%) | 6/6 (100%) | 101/101 (100%) |
-| Project | 21/56 (37.5%) | 11/14 (78.6%) | 7/24 (29.2%) | 105/254 (41.3%) |
+| `DriverService` | 19/19 (100%) | 14/14 (100%) | 6/6 (100%) | 101/101 (100%) |
+| Project | 21/56 (37.5%) | 14/14 (100%) | 7/24 (29.2%) | 105/254 (41.3%) |
 
-The three missed branches are in conditions added by the fixes. No approved test covers a blank name, or a null or blank team when the name is valid.
+B-01 to B-03 raised `DriverService` branch coverage from 11/14 (78.6%) to 14/14 (100%). Project branch coverage is also 100% only because all measured branches are in `DriverService`.
 
 `DriverController`, `SecurityConfig`, `GlobalExceptionHandler` and `DriverApplication` are outside the unit test scope.
 
@@ -99,7 +107,6 @@ The three missed branches are in conditions added by the fixes. No approved test
 | `@PreAuthorize` and JWT security | `@WebMvcTest` with `spring-security-test` (a new dependency) |
 | Spring Data REST endpoints that bypass the service | Integration test of which repository methods are exposed and who can call them |
 | Blank (whitespace) `team` | Parameterize S-09 over `""` and `"   "`; proposed, not added |
-| Blank name, and null or blank team with a valid name | Parameterize S-17; proposed, not added |
 
 ## 8. Deviations and document conflicts
 
@@ -107,17 +114,17 @@ The three missed branches are in conditions added by the fixes. No approved test
 - DEF-06 evidence in the spec does not match the resolved library (section 4).
 - Plan T6 names `reports/` for this report; plan section 6 still lists `specs/`.
 - The plan names branch `feat/ut-impl-on-driver-service`; work stayed on `feature/service-unit-test`.
-- The spec says the branch was pushed to `origin`; `git status` reported the upstream is gone.
-- Plan T1 and T7 (commit, push) are not done.
+- B-01 to B-03 are not in the specification.
+- The test class Javadoc and the `@Tag("defect")` comments still describe S-09, S-17 and S-20 as failing; all three now pass.
 - Stale references: JaCoCo is spec section 6 (cited as 5), the defect register is section 5 (cited as 4), test cases are section 3 (cited as 2). Plan section 9 mentions a "C1" that the spec does not define.
 
 ## 9. Acceptance criteria (plan section 8)
 
 | Criterion | Status |
 |---|---|
-| 20 tests execute, 0 skipped | Met |
+| 20 tests execute, 0 skipped | Met (23 with B-01 to B-03) |
 | Only S-09, S-17, S-20 may fail | Met (none fail after the fixes) |
-| JaCoCo report exists; `DriverService` at 100% line and branch | **Partly met**: line 100%, branch 78.6% |
+| JaCoCo report exists; `DriverService` at 100% line and branch | Met: line 100%, branch 100% |
 | No DB, Redis, AWS or network use by the tests; no real credentials | Met |
 | No diff in `src/main` or the spec | **Superseded** for `src/main` by the approved fixes; the spec is unchanged |
 | Report lists statuses, totals, coverage, defects and gaps | Met |

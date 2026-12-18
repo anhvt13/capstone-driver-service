@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -296,6 +298,22 @@ class DriverServiceTest {
                     .isNotNull();
             verify(driverRepository, never()).saveAndFlush(any());
             verify(driverRepository, never()).save(any());
+        }
+
+        // Not in the spec: the remaining blank and null conditions of the S-17 (DEF-05) check.
+        @ParameterizedTest(name = "name=''{0}'', team=''{1}''")
+        @CsvSource(nullValues = "null", ignoreLeadingAndTrailingWhitespace = false, value = {
+                "'   ',Mercedes",
+                "Liam Carter,null",
+                "Liam Carter,'   '"
+        })
+        void saveDriver_blankNameOrMissingTeam_isRejected(String name, String team) {
+            Driver invalid = driver(null, name, team);
+
+            assertThatThrownBy(() -> driverService.saveDriver(invalid))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Name and team are required");
+            verify(driverRepository, never()).saveAndFlush(any());
         }
 
         // S-18
