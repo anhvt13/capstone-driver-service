@@ -43,7 +43,7 @@
 ***
 ## Claude Code in Development Phase
 ### Case study: building the driver-service unit tests
-
+***
 #### Workflow
 `Brainstorm → Specification → Plan → Skill and agent for implementation → Report`
 
@@ -120,5 +120,5 @@ Enforce critical rules on the server side too, with GitHub branch protection and
 - The setup cost is spread over the next services that reuse the skill 
 - The trade-off is real: the [report](reports/driver-service-unit-test-report.md) lists places where the documents and the code no longer match
 
-**Controlling access**
+**Controlling access**  
 For this project, deny permissions plus a hook is a proportionate first step. Add a sandbox if the agent will run unattended or near real credentials.
